@@ -42,7 +42,10 @@ const ICONES = {
     check: '<path d="m5 12 5 5 9-10"/>',
     ferramenta: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5Z"/>',
     pausar: '<path d="M9 5v14M15 5v14"/>',
-    play: '<path d="M7 4.5v15l12-7.5-12-7.5Z"/>'
+    play: '<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',
+    robo: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/><path d="M2 13v3M22 13v3"/>',
+    busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 
 function icone(nome, classeExtra) {
@@ -210,6 +213,7 @@ function abaAtual() {
 
 // Itens que ficam dentro de "Mais"
 const ITENS_MAIS = [
+    { href: "/robo.html", icone: "robo", titulo: "Robô do PC", dica: "Buscar produtos novos e corrigir preços" },
     { href: "/novo-produto", icone: "mais_simbolo", titulo: "Nova oferta", dica: "Cadastrar um produto na mão" },
     { href: "/importar-ia", icone: "importar", titulo: "Importar", dica: "Trazer produtos por link, arquivo ou texto" },
     { href: "/alteracoes", icone: "alteracoes", titulo: "Mudanças de preço", dica: "O que a verificação semanal encontrou" },

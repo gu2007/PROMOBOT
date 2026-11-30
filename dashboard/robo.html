@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2217">
+    <title>Robô do PC - I Ama Promos</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <main>
+
+        <!-- Título + status do robô do PC -->
+        <div class="cabecalhoPagina">
+            <div>
+                <h1>Robô do PC</h1>
+                <p class="subtitulo">Busca ofertas novas e corrige preços usando o Chrome do seu computador.</p>
+            </div>
+        </div>
+
+        <!-- "Online / Offline" (preenchido pelo robo.js) -->
+        <div class="statusAgente" id="statusAgente" aria-live="polite">
+            <span class="etiqueta neutra">Verificando o PC...</span>
+        </div>
+
+        <!-- Resultado da última tarefa que terminou (aparece quando termina) -->
+        <div id="resultadoTarefa"></div>
+
+        <!-- Tarefa em andamento (aparece só quando tem uma rodando) -->
+        <section class="cartaoTarefa" id="tarefaAtiva" style="display:none;" aria-live="polite"></section>
+
+        <!-- Os dois botões principais -->
+        <div class="gradeTarefas">
+
+            <!-- BUSCAR PRODUTOS (coletor) -->
+            <section class="cartaoAcaoRobo">
+                <div class="topoAcaoRobo">
+                    <span class="quadradoIcone ok" id="iconeBuscar"></span>
+                    <div>
+                        <h2>Buscar produtos</h2>
+                        <p>Procura promoções no Mercado Livre e traz as novas para o catálogo.</p>
+                    </div>
+                </div>
+
+                <div class="campoRobo">
+                    <span class="rotuloRobo" id="rotuloModo">Modo</span>
+                    <div class="segmento" role="radiogroup" aria-labelledby="rotuloModo" id="escolhaModo">
+                        <button type="button" role="radio" data-valor="normal" class="ativo" aria-checked="true">Normal</button>
+                        <button type="button" role="radio" data-valor="elite" aria-checked="false">Elite</button>
+                        <button type="button" role="radio" data-valor="mecanica" aria-checked="false">Mecânica</button>
+                    </div>
+                </div>
+
+                <div class="campoRobo">
+                    <label class="rotuloRobo" for="quantidadeColeta">Quantidade</label>
+                    <div class="contadorNumero">
+                        <button type="button" class="redondo" data-ajuste="quantidadeColeta" data-passo="-5" aria-label="Menos 5">−</button>
+                        <input type="number" id="quantidadeColeta" value="40" min="5" max="100" step="5" inputmode="numeric">
+                        <button type="button" class="redondo" data-ajuste="quantidadeColeta" data-passo="5" aria-label="Mais 5">+</button>
+                    </div>
+                    <small>De 5 a 100 produtos.</small>
+                </div>
+
+                <button class="primario largo" id="btnBuscar">Buscar produtos</button>
+            </section>
+
+            <!-- CORRIGIR PRODUTOS (revisor) -->
+            <section class="cartaoAcaoRobo">
+                <div class="topoAcaoRobo">
+                    <span class="quadradoIcone aviso" id="iconeCorrigir"></span>
+                    <div>
+                        <h2>Corrigir produtos</h2>
+                        <p>Confere preço e estoque no site e pausa o que estiver indisponível ou sem desconto.</p>
+                    </div>
+                </div>
+
+                <div class="campoRobo">
+                    <span class="rotuloRobo" id="rotuloEscopo">Quais produtos</span>
+                    <div class="segmento" role="radiogroup" aria-labelledby="rotuloEscopo" id="escolhaEscopo">
+                        <button type="button" role="radio" data-valor="ativos" class="ativo" aria-checked="true">Só os ativos</button>
+                        <button type="button" role="radio" data-valor="todos" aria-checked="false">Todos</button>
+                    </div>
+                </div>
+
+                <div class="campoRobo">
+                    <label class="rotuloRobo" for="quantidadeRevisao">Quantidade</label>
+                    <div class="contadorNumero">
+                        <button type="button" class="redondo" data-ajuste="quantidadeRevisao" data-passo="-5" aria-label="Menos 5">−</button>
+                        <input type="number" id="quantidadeRevisao" value="40" min="5" max="200" step="5" inputmode="numeric">
+                        <button type="button" class="redondo" data-ajuste="quantidadeRevisao" data-passo="5" aria-label="Mais 5">+</button>
+                    </div>
+                    <small>De 5 a 200 produtos.</small>
+                </div>
+
+                <button class="primario largo" id="btnCorrigir">Corrigir produtos</button>
+            </section>
+
+        </div>
+
+        <!-- Histórico -->
+        <div class="tituloSecao">
+            <h2>Últimas tarefas</h2>
+        </div>
+        <div class="listaHistorico" id="historico">
+            <div class="carregando" style="height:64px; margin:12px 0;"></div>
+        </div>
+
+    </main>
+
+    <script src="assets/js/menu.js"></script>
+    <script src="assets/js/robo.js"></script>
+</body>
+</html>

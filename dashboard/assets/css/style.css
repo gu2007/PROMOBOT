@@ -2373,3 +2373,288 @@ textarea.campoExpandivel{
     min-height:36px;
     padding:6px 12px;
 }
+
+/* ===== 11. ROBÔ DO PC =================================================== */
+
+.statusAgente{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+}
+
+.infoAgente{
+    font-size:13px;
+    color:var(--texto-2);
+}
+
+/* Os dois cartões de ação (um embaixo do outro no celular) */
+.gradeTarefas{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+}
+
+.cartaoAcaoRobo{
+    background:var(--superficie);
+    border:1px solid var(--linha);
+    border-radius:var(--raio-g);
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+}
+
+.topoAcaoRobo{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+}
+
+.topoAcaoRobo h2{
+    font-size:17px;
+}
+
+.topoAcaoRobo p{
+    font-size:13.5px;
+    color:var(--texto-2);
+    margin-top:2px;
+}
+
+.campoRobo small{
+    display:block;
+    font-size:12.5px;
+    color:var(--texto-3);
+    margin-top:6px;
+}
+
+.rotuloRobo{
+    display:block;
+    font-size:13.5px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+/* Controle segmentado (opções lado a lado, uma marcada) */
+.segmento{
+    display:flex;
+    padding:4px;
+    gap:4px;
+    background:var(--superficie-2);
+    border:1px solid var(--linha);
+    border-radius:var(--pilula);
+}
+
+.segmento button{
+    flex:1;
+    min-height:38px;
+    padding:6px 10px;
+    border:none;
+    background:transparent;
+    color:var(--texto-2);
+    font-size:13.5px;
+}
+
+.segmento button:hover{
+    background:rgba(15,26,20,.05);
+}
+
+.segmento button.ativo{
+    background:var(--marca);
+    color:#ffffff;
+}
+
+/* Campo de número com botões − e + */
+.contadorNumero{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.contadorNumero input{
+    width:90px;
+    min-height:var(--toque);
+    text-align:center;
+    font-size:18px;
+    font-weight:800;
+    border:1px solid var(--linha-forte);
+    border-radius:var(--raio);
+    background:var(--superficie);
+    -moz-appearance:textfield;
+}
+
+.contadorNumero input::-webkit-outer-spin-button,
+.contadorNumero input::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+}
+
+.contadorNumero button{
+    font-size:20px;
+    font-weight:600;
+}
+
+/* Tarefa em andamento */
+.cartaoTarefa{
+    background:var(--superficie);
+    border:2px solid var(--marca);
+    border-radius:var(--raio-g);
+    padding:18px;
+    margin-bottom:16px;
+}
+
+.topoTarefa{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.topoTarefa strong{
+    display:block;
+    font-size:16px;
+}
+
+.topoTarefa small{
+    display:block;
+    font-size:12.5px;
+    color:var(--texto-2);
+}
+
+/* Barra animada "trabalhando..." */
+.barraAndamento{
+    height:6px;
+    border-radius:var(--pilula);
+    background:var(--superficie-2);
+    overflow:hidden;
+    margin:14px 0 10px;
+}
+
+.barraAndamento div{
+    width:35%;
+    height:100%;
+    border-radius:var(--pilula);
+    background:var(--ok);
+    animation:andando 1.4s ease-in-out infinite;
+}
+
+@keyframes andando{
+    from{ transform:translateX(-100%); }
+    to{ transform:translateX(300%); }
+}
+
+.textoProgresso{
+    font-size:14px;
+    font-weight:600;
+}
+
+.contadoresTarefa{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px;
+    margin-top:12px;
+}
+
+.contadoresTarefa div{
+    background:var(--superficie-2);
+    border-radius:var(--raio);
+    padding:10px 12px;
+}
+
+.contadoresTarefa span{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--texto-2);
+}
+
+.contadoresTarefa strong{
+    font-size:22px;
+    font-weight:800;
+}
+
+/* Caixa de resultado quando a tarefa termina */
+.cartaoResultado{
+    border-radius:var(--raio-g);
+    padding:14px 16px;
+    margin-bottom:16px;
+    font-size:14px;
+}
+
+.cartaoResultado.ok{
+    background:var(--ok-fundo);
+    color:var(--ok-texto);
+}
+
+.cartaoResultado.perigo{
+    background:var(--perigo-fundo);
+    color:var(--perigo-texto);
+}
+
+.cartaoResultado p{
+    margin-top:6px;
+}
+
+.cartaoResultado .topoTarefa button{
+    width:36px;
+    height:36px;
+    min-height:36px;
+    color:inherit;
+}
+
+/* Histórico */
+.listaHistorico{
+    background:var(--superficie);
+    border:1px solid var(--linha);
+    border-radius:var(--raio-g);
+    padding:0 14px;
+}
+
+.itemHistorico{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--linha);
+}
+
+.itemHistorico:last-child{
+    border-bottom:none;
+}
+
+.textoHistorico{
+    flex:1;
+    min-width:0;
+}
+
+.textoHistorico > strong{
+    display:block;
+    font-size:14px;
+}
+
+.textoHistorico small{
+    display:block;
+    font-size:12.5px;
+    color:var(--texto-2);
+}
+
+.textoHistorico p{
+    font-size:13px;
+    color:var(--texto-2);
+    margin-top:4px;
+    word-break:break-word;
+}
+
+@media (min-width:768px){
+    .gradeTarefas{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+}
+
+/* Log compacto dentro do cartão da tarefa */
+.cartaoTarefa .linhaLog{
+    padding:3px 8px;
+    margin-bottom:0;
+    font-size:12.5px;
+    font-family:ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}

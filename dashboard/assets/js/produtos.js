@@ -577,6 +577,11 @@ function abrirFerramentas() {
     abrirFolha(`
         ${cabecalhoFolha("Ferramentas")}
         <nav class="listaMenu">
+            <a href="/robo.html">
+                <span class="quadradoIcone ok">${icone("robo")}</span>
+                <span>Buscar produtos novos ou corrigir preços<small>Usa o robô do seu PC (coletor e revisor)</small></span>
+                <span class="seta">${icone("seta")}</span>
+            </a>
             <button onclick="fecharFolha(); resolverPendentes();">
                 <span class="quadradoIcone info">${icone("link")}</span>
                 <span>Preencher fotos e links faltantes<small>Busca no Mercado Livre e na Amazon o que estiver faltando</small></span>
