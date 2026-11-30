@@ -7,7 +7,7 @@ const REGRAS = [
   ['Lavadoras e Limpeza',        /(lavadora|lava[\s-]?jato|aspirador|alta press[aã]o|limpeza)/],
   ['Jardinagem',                 /(grama|ro[cç]adeira|soprador de folha|aparador|jardim|jardinagem|motosserra|podador)/],
   ['Segurança e EPI',            /(\bepi\b|luva(s)? (de|para) (seguran|prote)|[oó]culos de prote|protetor auricular|balaclava|m[aá]scara|respirador|prote[cç][aã]o individual|equipamento(s)? de prote)/],
-  ['Automotivo e Moto',          /(macaco|automotiv|\bmoto\b|motocicleta|capacete|viseira|carenagem|funilaria|saca an[eé]is|lubrificante|capa de chuva|cavalete|chave de roda|polimento automotivo)/],
+  ['Automotivo e Moto',          /(macaco|automotiv|\bmoto\b|motocicleta|capacete|viseira|carenagem|funilaria|saca an[eé]is|lubrificante|capa de chuva|cavalete|chave de roda|polimento automotivo|kit de rela[cç][aã]o|kit rela[cç][aã]o|pastilha|lona de freio|vela de igni|filtro de [oó]leo|filtro de ar|filtro de combust|[oó]leo (de )?(motor|moto|lubrificante)|bateria (de|para) moto|bateria automotiv|carregador de bateria automotiv|protetor de motor|para-?brisa|palheta|\d{1,2}w-?\d{2}|aditivo|radiador|escapamento|retrovisor|\bfarol\b|l[aâ]mpada [^ ]* ?(h1|h3|h4|h7|h11|moto|carro|automotiv|farol))/],
   ['Parafusadeiras e Furadeiras',/(parafusadeira|furadeira|martelete|chave de impacto|chave pneum)/],
   ['Esmerilhadeiras e Lixadeiras',/(esmerilhadeira|lixadeira|politriz|politrizes|ret[ií]fica|lixa orbital)/],
   ['Serras e Cortes',            /(serra|tup[ií]a|plaina|tico[\s-]?tico|cortador|guilhotina|estilete)/],

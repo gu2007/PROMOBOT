@@ -48,6 +48,16 @@ const CONFIG = {
 // ---- MODO ELITE (node coletor\coletor.js --n=40 --elite) ----
 // Só marcas de elite (nada de genéricas/chinesas), buscas só dessas marcas e ritmo mais rápido.
 const MODO_ELITE = process.argv.includes('--elite');
+// ---- MODO MECÂNICA (node coletor\coletor.js --n=30 --mecanica) ----
+// Peças e acessórios de moto/carro. Filtro próprio (peça de moto costuma dizer "compatível com").
+const MODO_MECANICA = process.argv.includes('--mecanica');
+const BUSCAS_MECANICA = ['kit-relacao-moto', 'pastilha-de-freio-moto', 'pastilha-de-freio-carro', 'vela-de-ignicao', 'filtro-de-oleo',
+  'filtro-de-ar-moto', 'oleo-motor-moto', 'oleo-motor-carro', 'lubrificante-de-corrente-moto', 'bateria-de-moto', 'capacete-moto',
+  'protetor-de-motor-moto', 'carregador-de-bateria-automotivo', 'macaco-hidraulico-garrafa', 'cavalete-moto', 'lampada-led-farol',
+  'limpador-de-para-brisa', 'aditivo-radiador', 'retrovisor-moto', 'cabo-de-embreagem-moto', 'pneu-moto', 'luva-moto'];
+const MEC_OK = /(rela[cç][aã]o|corrente|pastilha|lona de freio|disco de freio|vela|filtro de|[oó]leo|lubrificante|aditivo|bateria (de|para) moto|bateria automotiv|capacete|viseira|luva|jaqueta|protetor de motor|carregador de bateria|macaco|cavalete|l[aâ]mpada|farol|lanterna|limpador|para-?brisa|palheta|retrovisor|cabo de|pneu|c[aâ]mara de ar|manopla|escapamento|amortecedor)/i;
+const MEC_FORA = /(brinquedo|miniatura|infantil|chaveiro|pel[uú]cia|adesivo decorativo|\bpet\b|rel[oó]gio|celular|capinha|usado|sucata|r[eé]plica|decora[cç][aã]o|bicicleta|\bbike\b)/i;
+const tituloMecanica = (t) => MEC_OK.test(String(t)) && !MEC_FORA.test(String(t));
 CONFIG.buscasElite = ['makita', 'dewalt', 'gedore', 'bosch-professional', 'milwaukee', 'hikoki', 'wurth', 'irwin',
   'stanley-ferramentas', 'metabo', 'knipex', 'hilti', 'makita-parafusadeira', 'dewalt-furadeira', 'makita-esmerilhadeira',
   'dewalt-chave-de-impacto', 'gedore-soquetes', 'bosch-professional-serra', 'milwaukee-chave-de-impacto', 'knipex-alicate',
@@ -63,7 +73,7 @@ const SERVIDOR = {
 // Só entram produtos do nicho (ferramentas). Título precisa ter uma palavra do nicho e nenhuma de fora.
 const NICHO_OK = /\b(dewalt|makita|gedore|milwaukee|hikoki|wurth|irwin|metabo|knipex|hilti|festool|facom|ferrament|chave|soquete|catraca|alicate|furadeira|parafusadeira|esmerilhadeira|lixadeira|compressor|macaco|torqu[ií]metro|mult[ií]metro|politriz|lavadora|aspirador|serra|tupia|martelete|martelo|marreta|trena|n[ií]vel|paqu[ií]metro|maleta|broca|bits?\b|helicoil|extrator|rebitador|grampeador|pistola|solda|talhadeira|lima\b|torno|morsa|calibrador|inflador|carregador de bateria|guincho|cavalete|estilete|formão|plaina|desempenadeira|multiuso)/i;
 const NICHO_FORA = /(compat[ií]vel (com|para|c\/|p\/)|(estilo|tipo|similar a|r[eé]plica de|igual (a|ao)) (makita|dewalt|bosch|milwaukee|gedore)|compat[ií]vel p\/|induzido|escova de carv[aã]o|mandril|\brotor\b|estator|carca[cç]a|engrenagem|gatilho|reposi[cç][aã]o|\d{3,}\s?mah|b-?tek|li-?inon|interruptor|chave de aperto|caixa d[oe] motor|suporte (de |para )?disco|porta[- ]?carv|adaptador de bateria|adaptador mt|impress[aã]o 3d|brinquedo|infantil|joalher|rel[oó]gio|cosm[eé]tic|maquiagem|cozinha|panela|celular|smartphone|fone de|capinha|\bpet\b|cachorro|beb[eê]|roupa|camiseta|sapato|t[eê]nis|mochila escolar|bijuteria|artesanato|resina|tabuleiro)/i;
-const tituloDoNicho = (titulo) => NICHO_OK.test(String(titulo)) && !NICHO_FORA.test(String(titulo));
+const tituloDoNicho = (titulo) => (MODO_MECANICA ? tituloMecanica(titulo) : NICHO_OK.test(String(titulo)) && !NICHO_FORA.test(String(titulo)));
 
 // Variedade: agrupa os produtos por tipo e intercala, com limite por grupo em cada rodada.
 const GRUPOS = [
@@ -80,11 +90,24 @@ const GRUPOS = [
   ['solda/pintura', /solda|pistola|pintura/i],
   ['kits/jogos', /\bjogo|\bkit|ferrament/i],
 ];
+if (MODO_MECANICA) GRUPOS.unshift(
+  ['mec:freio', /pastilha|lona de freio|disco de freio|freio/i],
+  ['mec:relacao', /rela[cç][aã]o|corrente|coroa|pinh[aã]o/i],
+  ['mec:filtro', /filtro/i],
+  ['mec:oleo', /[oó]leo|lubrificante|aditivo/i],
+  ['mec:ignicao', /vela|bobina/i],
+  ['mec:bateria', /bateria/i],
+  ['mec:capacete/vestuario', /capacete|viseira|luva|jaqueta|manopla/i],
+  ['mec:luz', /l[aâ]mpada|farol|lanterna|\bled\b/i],
+  ['mec:limpador', /limpador|para-?brisa|palheta/i],
+  ['mec:pneu', /pneu|c[aâ]mara de ar/i],
+);
 // ---- MARCAS: para não encher a rodada com uma marca só ----
 const MARCAS_ELITE = ['makita', 'dewalt', 'gedore', 'milwaukee', 'hikoki', 'wurth', 'irwin', 'bosch', 'stanley', 'metabo', 'knipex', 'hilti', 'festool', 'facom'];
 const MARCAS = [...MARCAS_ELITE, 'the black tools', 'black tools', 'black decker', 'tramontina', 'vonder', 'sparta', 'wap',
   'worker', 'mtx', 'tork', 'einhell', 'ingco', 'fortg', 'lotus', 'karcher', 'skil', 'toyama', 'schulz',
   'chiaperini', 'tekna', 'famastil', 'robust', 'evolut', 'hilda', 'dexter', 'eda', 'bremen', 'kala',
+  'motul', 'castrol', 'mobil', 'shell', 'lubrax', 'valvoline', 'ngk', 'mahle', 'tecfil', 'fram', 'wega', 'cobreq', 'fras le', 'nakata', 'dayco', 'kmc', 'riffel', 'pro tork', 'x11', 'texx', 'norisk', 'moura', 'heliar', 'osram',
   'yeet', 'dwt', 'wesco', 'brasfort', 'nove54', 'vulcan', 'tomate', 'bellota', 'tigre', 'gross', 'deko', 'palisad'];
 function marcaDe(titulo) {
   const t = ' ' + String(titulo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]+/g, ' ') + ' ';
@@ -413,6 +436,7 @@ async function rodada(browser, meta) {
       ...embaralha(CONFIG.buscas).slice(0, maxBuscas - nPremium),
       ...embaralha(CONFIG.buscasPremium).slice(0, nPremium),
     ]);
+    if (MODO_MECANICA) { buscas = embaralha(BUSCAS_MECANICA).slice(0, Math.max(10, Math.ceil(meta / 2))); log('🔧 Modo MECÂNICA: peças e acessórios de moto/carro.'); }
     if (MODO_ELITE) {
       // rodízio: uma busca de CADA marca primeiro (variedade), depois completa com sorteio
       const nBuscas = Math.max(12, Math.ceil(meta / 3));
