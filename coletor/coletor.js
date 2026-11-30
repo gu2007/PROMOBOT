@@ -45,6 +45,14 @@ const CONFIG = {
   pausaMinMs: 4000,         // pausa entre ações (ritmo humano)
   pausaMaxMs: 9000,
 };
+// ---- MODO ELITE (node coletor\coletor.js --n=40 --elite) ----
+// Só marcas de elite (nada de genéricas/chinesas), buscas só dessas marcas e ritmo mais rápido.
+const MODO_ELITE = process.argv.includes('--elite');
+CONFIG.buscasElite = ['makita', 'dewalt', 'gedore', 'bosch-professional', 'milwaukee', 'hikoki', 'wurth', 'irwin',
+  'stanley-ferramentas', 'metabo', 'knipex', 'hilti', 'makita-parafusadeira', 'dewalt-furadeira', 'makita-esmerilhadeira',
+  'dewalt-chave-de-impacto', 'gedore-soquetes', 'bosch-professional-serra', 'milwaukee-chave-de-impacto', 'knipex-alicate',
+  'makita-serra', 'dewalt-esmerilhadeira', 'bosch-professional-parafusadeira', 'gedore-alicate'];
+if (MODO_ELITE) { CONFIG.pausaMinMs = 2500; CONFIG.pausaMaxMs = 5500; }
 const SERVIDOR = {
   host: 'ubuntu@163.176.135.189',
   chave: 'C:\\GUSTAVO\\SSH\\ssh-key-2026-07-14.key',
@@ -53,8 +61,8 @@ const SERVIDOR = {
 // -----------------------------
 
 // Só entram produtos do nicho (ferramentas). Título precisa ter uma palavra do nicho e nenhuma de fora.
-const NICHO_OK = /\b(dewalt|makita|gedore|milwaukee|hikoki|wurth|irwin|ferrament|chave|soquete|catraca|alicate|furadeira|parafusadeira|esmerilhadeira|lixadeira|compressor|macaco|torqu[ií]metro|mult[ií]metro|politriz|lavadora|aspirador|serra|tupia|martelete|martelo|marreta|trena|n[ií]vel|paqu[ií]metro|maleta|broca|bits?\b|helicoil|extrator|rebitador|grampeador|pistola|solda|talhadeira|lima\b|torno|morsa|calibrador|inflador|carregador de bateria|guincho|cavalete|estilete|formão|plaina|desempenadeira|multiuso)/i;
-const NICHO_FORA = /(compat[ií]vel (com|para|c\/|p\/)|compat[ií]vel p\/|induzido|escova de carv[aã]o|mandril|\brotor\b|estator|carca[cç]a|engrenagem|gatilho|reposi[cç][aã]o|adaptador de bateria|adaptador mt|impress[aã]o 3d|brinquedo|infantil|joalher|rel[oó]gio|cosm[eé]tic|maquiagem|cozinha|panela|celular|smartphone|fone de|capinha|\bpet\b|cachorro|beb[eê]|roupa|camiseta|sapato|t[eê]nis|mochila escolar|bijuteria|artesanato|resina|tabuleiro)/i;
+const NICHO_OK = /\b(dewalt|makita|gedore|milwaukee|hikoki|wurth|irwin|metabo|knipex|hilti|festool|facom|ferrament|chave|soquete|catraca|alicate|furadeira|parafusadeira|esmerilhadeira|lixadeira|compressor|macaco|torqu[ií]metro|mult[ií]metro|politriz|lavadora|aspirador|serra|tupia|martelete|martelo|marreta|trena|n[ií]vel|paqu[ií]metro|maleta|broca|bits?\b|helicoil|extrator|rebitador|grampeador|pistola|solda|talhadeira|lima\b|torno|morsa|calibrador|inflador|carregador de bateria|guincho|cavalete|estilete|formão|plaina|desempenadeira|multiuso)/i;
+const NICHO_FORA = /(compat[ií]vel (com|para|c\/|p\/)|(estilo|tipo|similar a|r[eé]plica de|igual (a|ao)) (makita|dewalt|bosch|milwaukee|gedore)|compat[ií]vel p\/|induzido|escova de carv[aã]o|mandril|\brotor\b|estator|carca[cç]a|engrenagem|gatilho|reposi[cç][aã]o|adaptador de bateria|adaptador mt|impress[aã]o 3d|brinquedo|infantil|joalher|rel[oó]gio|cosm[eé]tic|maquiagem|cozinha|panela|celular|smartphone|fone de|capinha|\bpet\b|cachorro|beb[eê]|roupa|camiseta|sapato|t[eê]nis|mochila escolar|bijuteria|artesanato|resina|tabuleiro)/i;
 const tituloDoNicho = (titulo) => NICHO_OK.test(String(titulo)) && !NICHO_FORA.test(String(titulo));
 
 // Variedade: agrupa os produtos por tipo e intercala, com limite por grupo em cada rodada.
@@ -73,7 +81,7 @@ const GRUPOS = [
   ['kits/jogos', /\bjogo|\bkit|ferrament/i],
 ];
 // ---- MARCAS: para não encher a rodada com uma marca só ----
-const MARCAS_ELITE = ['makita', 'dewalt', 'gedore', 'milwaukee', 'hikoki', 'wurth', 'irwin', 'bosch', 'stanley'];
+const MARCAS_ELITE = ['makita', 'dewalt', 'gedore', 'milwaukee', 'hikoki', 'wurth', 'irwin', 'bosch', 'stanley', 'metabo', 'knipex', 'hilti', 'festool', 'facom'];
 const MARCAS = [...MARCAS_ELITE, 'the black tools', 'black tools', 'black decker', 'tramontina', 'vonder', 'sparta', 'wap',
   'worker', 'mtx', 'tork', 'einhell', 'ingco', 'fortg', 'lotus', 'karcher', 'skil', 'toyama', 'schulz',
   'chiaperini', 'tekna', 'famastil', 'robust', 'evolut', 'hilda', 'dexter', 'eda', 'bremen', 'kala',
@@ -401,15 +409,16 @@ async function rodada(browser, meta) {
     const embaralha = (l) => l.slice().sort(() => Math.random() - 0.5);
     const maxBuscas = Math.max(8, Math.ceil(meta / 3));
     const nPremium = Math.min(4, Math.max(2, Math.round(maxBuscas * 0.2)));
-    const buscas = embaralha([
+    let buscas = embaralha([
       ...embaralha(CONFIG.buscas).slice(0, maxBuscas - nPremium),
       ...embaralha(CONFIG.buscasPremium).slice(0, nPremium),
     ]);
+    if (MODO_ELITE) { buscas = embaralha(CONFIG.buscasElite).slice(0, Math.max(8, Math.ceil(meta / 3))); log('💎 Modo ELITE: só marcas premium, ritmo mais rápido.'); }
     let feitas = 0;
     let zerosSeguidos = 0;
     for (const busca of buscas) {
       if (candidatos.length >= meta * 3 && feitas >= Math.min(12, maxBuscas)) break;
-      const pag = [1, 1, 2, 2, 3, 4][Math.floor(Math.random() * 6)];
+      const pag = (MODO_ELITE ? [1, 1, 1, 2, 2, 3] : [1, 1, 2, 2, 3, 4])[Math.floor(Math.random() * 6)];
       const desde = pag > 1 ? `_Desde_${(pag - 1) * 48 + 1}` : '';
       const urlBusca = `https://lista.mercadolivre.com.br/${busca}${desde}_Discount_${CONFIG.descontoMin}-100_NoIndex_True`;
       log(`🔎 Buscando "${busca}" (página ${pag})`);
@@ -430,6 +439,7 @@ async function rodada(browser, meta) {
           if ((p.desconto || 0) < CONFIG.descontoMin) continue;
           if (p.avaliacao && p.avaliacao < CONFIG.avaliacaoMin) continue;
           if (!tituloDoNicho(p.titulo)) continue;
+          if (MODO_ELITE && !MARCAS_ELITE.includes(marcaDe(p.titulo))) continue;
           const parecido = achaRepetido(p, jaTem.itens) || achaRepetido(p, candidatosItens);
           if (parecido) { repetidosTitulo++; continue; }
           candidatos.push(p);
@@ -449,8 +459,8 @@ async function rodada(browser, meta) {
     const capGrupo = Math.max(4, Math.round(meta * 0.12));
     log(`🧮 ${candidatos.length} candidatos de ${new Set(candidatos.map((c) => grupoDe(c.titulo))).size} tipos. Limite de ${capGrupo} por tipo nesta rodada.`);
 
-    const capMarca = Math.max(3, Math.round(meta * 0.07));
-    const capElite = Math.max(6, Math.round(meta * 0.2));
+    const capMarca = MODO_ELITE ? Math.max(4, Math.round(meta * 0.15)) : Math.max(3, Math.round(meta * 0.07));
+    const capElite = MODO_ELITE ? Math.max(4, Math.round(meta * 0.15)) : Math.max(6, Math.round(meta * 0.2));
     const porMarca = {};
     let timeoutsSeguidos = 0;
     let falhasLink = 0;
