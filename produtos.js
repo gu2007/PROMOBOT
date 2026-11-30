@@ -318,6 +318,49 @@ function embaralhar(lista) {
     return lista;
 }
 
+// ---- Diversidade das divulgações ----
+const normalizarTexto = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// "Tipo" do produto = primeira palavra relevante do título (martelo, compressor, pistola...).
+function tipoDoProduto(p) {
+    const ignorar = new Set(['kit', 'jogo', 'conjunto', 'caixa', 'maleta', 'para', 'com', 'de', 'profissional']);
+    const palavras = normalizarTexto(p.titulo).match(/[a-z]{4,}/g) || [];
+    return palavras.find(w => !ignorar.has(w)) || '';
+}
+
+function marcaDoProduto(p) {
+    const marcas = ['makita', 'dewalt', 'gedore', 'milwaukee', 'hikoki', 'wurth', 'irwin', 'bosch', 'stanley', 'metabo', 'knipex',
+        'hilti', 'black decker', 'the black tools', 'tramontina', 'vonder', 'sparta', 'wap', 'worker', 'mtx', 'tork', 'einhell',
+        'ingco', 'karcher', 'skil', 'schulz', 'chiaperini', 'robust', 'evolut', 'bellota'];
+    const t = ' ' + normalizarTexto(p.titulo).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    return marcas.find(m => t.includes(' ' + m + ' ')) || '';
+}
+
+// Escolhe, entre "candidatos", o menos parecido com as últimas divulgações.
+// Pontos de repetição (menor = melhor): mesmo tipo nas últimas 8 (x3), mesma
+// categoria nas últimas 10 (x2), mesma marca nas últimas 5 (x1).
+function escolherComDiversidade(candidatos, todos) {
+    if (!candidatos.length) return null;
+    const recentes = todos
+        .filter(p => p.ultimaDivulgacao)
+        .sort((x, y) => new Date(y.ultimaDivulgacao) - new Date(x.ultimaDivulgacao))
+        .slice(0, 10);
+    const tipos = recentes.slice(0, 8).map(tipoDoProduto);
+    const cats = recentes.map(p => p.categoria);
+    const marcas = recentes.slice(0, 5).map(marcaDoProduto);
+    let melhor = null;
+    let melhorNota = Infinity;
+    for (const c of candidatos) { // já vêm embaralhados: empate = sorteio
+        const tipo = tipoDoProduto(c);
+        const marca = marcaDoProduto(c);
+        const nota = 3 * (tipo ? tipos.filter(t => t === tipo).length : 0)
+            + 2 * cats.filter(x => x === c.categoria).length
+            + (marca ? marcas.filter(m => m === marca).length : 0);
+        if (nota < melhorNota) { melhorNota = nota; melhor = c; }
+    }
+    return melhor;
+}
+
 // Escolhe o próximo produto a ser enviado SEM marcá-lo como enviado. Quem
 // chama deve chamar registrarEnvio(id) só depois que a mensagem realmente
 // sair, para que um envio que falhou não "queime" o produto.
@@ -356,7 +399,14 @@ function escolherProximoProduto(idsExcluidos) {
 
     embaralhar(candidatos);
 
-    return candidatos[0];
+    // Diversidade: dentre os candidatos, prefere o que MENOS se parece com as
+    // últimas divulgações (mesmo tipo de produto, mesma categoria, mesma marca).
+    try {
+        return escolherComDiversidade(candidatos, carregarProdutos());
+    } catch (erro) {
+        console.error('⚠️ Diversidade falhou, usando escolha simples:', erro.message);
+        return candidatos[0];
+    }
 
 }
 
@@ -505,6 +555,7 @@ module.exports = {
     produtoSemDescontoReal,
 
     escolherProximoProduto,
+    escolherComDiversidade,
     registrarEnvio,
     proximoProduto,
 
