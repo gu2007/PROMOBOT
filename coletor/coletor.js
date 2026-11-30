@@ -91,6 +91,8 @@ const GRUPOS = [
   ['kits/jogos', /\bjogo|\bkit|ferrament/i],
 ];
 if (MODO_MECANICA) GRUPOS.unshift(
+  ['mec:retrovisor', /retrovisor|espelho/i],
+  ['mec:protetor', /protetor|mata[\s-]?cachorro|slider|prote[cç][aã]o de motor/i],
   ['mec:freio', /pastilha|lona de freio|disco de freio|freio/i],
   ['mec:relacao', /rela[cç][aã]o|corrente|coroa|pinh[aã]o/i],
   ['mec:filtro', /filtro/i],
