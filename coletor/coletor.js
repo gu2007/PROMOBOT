@@ -51,7 +51,7 @@ const MODO_ELITE = process.argv.includes('--elite');
 CONFIG.buscasElite = ['makita', 'dewalt', 'gedore', 'bosch-professional', 'milwaukee', 'hikoki', 'wurth', 'irwin',
   'stanley-ferramentas', 'metabo', 'knipex', 'hilti', 'makita-parafusadeira', 'dewalt-furadeira', 'makita-esmerilhadeira',
   'dewalt-chave-de-impacto', 'gedore-soquetes', 'bosch-professional-serra', 'milwaukee-chave-de-impacto', 'knipex-alicate',
-  'makita-serra', 'dewalt-esmerilhadeira', 'bosch-professional-parafusadeira', 'gedore-alicate'];
+  'makita-serra', 'dewalt-esmerilhadeira', 'bosch-professional-parafusadeira', 'gedore-alicate', 'festool', 'facom'];
 if (MODO_ELITE) { CONFIG.pausaMinMs = 2500; CONFIG.pausaMaxMs = 5500; }
 const SERVIDOR = {
   host: 'ubuntu@163.176.135.189',
@@ -62,7 +62,7 @@ const SERVIDOR = {
 
 // Só entram produtos do nicho (ferramentas). Título precisa ter uma palavra do nicho e nenhuma de fora.
 const NICHO_OK = /\b(dewalt|makita|gedore|milwaukee|hikoki|wurth|irwin|metabo|knipex|hilti|festool|facom|ferrament|chave|soquete|catraca|alicate|furadeira|parafusadeira|esmerilhadeira|lixadeira|compressor|macaco|torqu[ií]metro|mult[ií]metro|politriz|lavadora|aspirador|serra|tupia|martelete|martelo|marreta|trena|n[ií]vel|paqu[ií]metro|maleta|broca|bits?\b|helicoil|extrator|rebitador|grampeador|pistola|solda|talhadeira|lima\b|torno|morsa|calibrador|inflador|carregador de bateria|guincho|cavalete|estilete|formão|plaina|desempenadeira|multiuso)/i;
-const NICHO_FORA = /(compat[ií]vel (com|para|c\/|p\/)|(estilo|tipo|similar a|r[eé]plica de|igual (a|ao)) (makita|dewalt|bosch|milwaukee|gedore)|compat[ií]vel p\/|induzido|escova de carv[aã]o|mandril|\brotor\b|estator|carca[cç]a|engrenagem|gatilho|reposi[cç][aã]o|adaptador de bateria|adaptador mt|impress[aã]o 3d|brinquedo|infantil|joalher|rel[oó]gio|cosm[eé]tic|maquiagem|cozinha|panela|celular|smartphone|fone de|capinha|\bpet\b|cachorro|beb[eê]|roupa|camiseta|sapato|t[eê]nis|mochila escolar|bijuteria|artesanato|resina|tabuleiro)/i;
+const NICHO_FORA = /(compat[ií]vel (com|para|c\/|p\/)|(estilo|tipo|similar a|r[eé]plica de|igual (a|ao)) (makita|dewalt|bosch|milwaukee|gedore)|compat[ií]vel p\/|induzido|escova de carv[aã]o|mandril|\brotor\b|estator|carca[cç]a|engrenagem|gatilho|reposi[cç][aã]o|\d{3,}\s?mah|b-?tek|li-?inon|interruptor|chave de aperto|caixa d[oe] motor|suporte (de |para )?disco|porta[- ]?carv|adaptador de bateria|adaptador mt|impress[aã]o 3d|brinquedo|infantil|joalher|rel[oó]gio|cosm[eé]tic|maquiagem|cozinha|panela|celular|smartphone|fone de|capinha|\bpet\b|cachorro|beb[eê]|roupa|camiseta|sapato|t[eê]nis|mochila escolar|bijuteria|artesanato|resina|tabuleiro)/i;
 const tituloDoNicho = (titulo) => NICHO_OK.test(String(titulo)) && !NICHO_FORA.test(String(titulo));
 
 // Variedade: agrupa os produtos por tipo e intercala, com limite por grupo em cada rodada.
@@ -279,20 +279,20 @@ async function lerBuscaVazia(getPage, novaAba, busca, pag, urlBusca) {
     try { return await lerBusca(getPage()); } catch (_) { return []; }
   };
 
-  let lidos = await esperarCartoes(12000);
+  let lidos = await esperarCartoes(5000);
   if (lidos.length) { log('   ↩️ Os produtos apareceram depois de esperar mais (página lenta).'); return lidos; }
-
-  try { await getPage().reload({ waitUntil: 'domcontentloaded', timeout: 45000 }); } catch (_) {}
-  lidos = await esperarCartoes(12000);
-  if (lidos.length) { log('   ↩️ Recarregar a página resolveu.'); return lidos; }
 
   try {
     await novaAba();
     if (await abrir(getPage(), urlBusca, 'Captcha na busca. Resolva na janela do Chrome.')) {
-      lidos = await esperarCartoes(12000);
+      lidos = await esperarCartoes(10000);
       if (lidos.length) { log('   ↩️ Abrir uma aba nova resolveu.'); return lidos; }
     }
   } catch (_) {}
+
+  try { await getPage().reload({ waitUntil: 'domcontentloaded', timeout: 45000 }); } catch (_) {}
+  lidos = await esperarCartoes(12000);
+  if (lidos.length) { log('   ↩️ Recarregar a página resolveu.'); return lidos; }
 
   if (pag > 1) {
     log('   ↩️ Tentando a página 1 dessa busca...');
@@ -413,7 +413,16 @@ async function rodada(browser, meta) {
       ...embaralha(CONFIG.buscas).slice(0, maxBuscas - nPremium),
       ...embaralha(CONFIG.buscasPremium).slice(0, nPremium),
     ]);
-    if (MODO_ELITE) { buscas = embaralha(CONFIG.buscasElite).slice(0, Math.max(8, Math.ceil(meta / 3))); log('💎 Modo ELITE: só marcas premium, ritmo mais rápido.'); }
+    if (MODO_ELITE) {
+      // rodízio: uma busca de CADA marca primeiro (variedade), depois completa com sorteio
+      const nBuscas = Math.max(12, Math.ceil(meta / 3));
+      const porMarcaBusca = {};
+      for (const b of embaralha(CONFIG.buscasElite)) (porMarcaBusca[b.split('-')[0]] = porMarcaBusca[b.split('-')[0]] || []).push(b);
+      const primeiras = embaralha(Object.values(porMarcaBusca).map((l) => l[0]));
+      const resto = embaralha(Object.values(porMarcaBusca).flatMap((l) => l.slice(1)));
+      buscas = [...primeiras, ...resto].slice(0, nBuscas);
+      log('💎 Modo ELITE: só marcas premium, ritmo mais rápido.');
+    }
     let feitas = 0;
     let zerosSeguidos = 0;
     for (const busca of buscas) {
@@ -440,10 +449,13 @@ async function rodada(browser, meta) {
           if (p.avaliacao && p.avaliacao < CONFIG.avaliacaoMin) continue;
           if (!tituloDoNicho(p.titulo)) continue;
           if (MODO_ELITE && !MARCAS_ELITE.includes(marcaDe(p.titulo))) continue;
-          const parecido = achaRepetido(p, jaTem.itens) || achaRepetido(p, candidatosItens);
+          const mg = grupoDe(p.titulo), mm = marcaDe(p.titulo);
+          const parecido = achaRepetido(p, jaTem.itens) || achaRepetido(p, candidatosItens)
+            || (candidatosItens.some((i) => i.preco === p.preco && i.precoAntigo === p.precoAntigo) ? 'mesmo preço/de-por' : '')
+            || (mm && jaTem.itens.some((it) => it.preco === p.preco && marcaDe(it.titulo) === mm && grupoDe(it.titulo) === mg) ? 'mesmo preço/marca/tipo' : '');
           if (parecido) { repetidosTitulo++; continue; }
           candidatos.push(p);
-          candidatosItens.push({ titulo: p.titulo, preco: p.preco, palavras: palavrasDe(p.titulo) });
+          candidatosItens.push({ titulo: p.titulo, preco: p.preco, precoAntigo: p.precoAntigo, palavras: palavrasDe(p.titulo) });
         }
         log(`   ${lidos.length} produtos na página; candidatos novos até agora: ${candidatos.length}`);
       } catch (e) {
@@ -456,18 +468,31 @@ async function rodada(browser, meta) {
     if (repetidosTitulo) log(`♻️ ${repetidosTitulo} produto(s) pulado(s) por já existirem no catálogo (título parecido e preço próximo).`);
     candidatos = intercalar(candidatos);
     const porGrupo = {};
-    const capGrupo = Math.max(4, Math.round(meta * 0.12));
+    const capGrupo = MODO_ELITE ? Math.max(3, Math.round(meta * 0.08)) : Math.max(4, Math.round(meta * 0.12));
+    const candPorMarca = {};
+    for (const c of candidatos) { const mm = marcaDe(c.titulo) || '?'; candPorMarca[mm] = (candPorMarca[mm] || 0) + 1; }
+    log('🔬 Candidatos por marca: ' + (Object.entries(candPorMarca).map(([k, v]) => `${k} ${v}`).join(' | ') || '-'));
     log(`🧮 ${candidatos.length} candidatos de ${new Set(candidatos.map((c) => grupoDe(c.titulo))).size} tipos. Limite de ${capGrupo} por tipo nesta rodada.`);
 
-    const capMarca = MODO_ELITE ? Math.max(4, Math.round(meta * 0.15)) : Math.max(3, Math.round(meta * 0.07));
-    const capElite = MODO_ELITE ? Math.max(4, Math.round(meta * 0.15)) : Math.max(6, Math.round(meta * 0.2));
+    // Tipos que já enchem o catálogo (ex.: martelo) ganham limite menor nesta rodada.
+    const catPorGrupo = {};
+    for (const it of jaTem.itens) { const gg = grupoDe(it.titulo); catPorGrupo[gg] = (catPorGrupo[gg] || 0) + 1; }
+    const totalCat = jaTem.itens.length || 1;
+    const capDoGrupo = (g) => {
+      if (g.startsWith('outros:')) return capGrupo;
+      const share = (catPorGrupo[g] || 0) / totalCat;
+      return share >= 0.18 ? 1 : share >= 0.12 ? 2 : share >= 0.08 ? Math.min(3, capGrupo) : capGrupo;
+    };
+    log('📚 Catálogo por tipo: ' + (Object.entries(catPorGrupo).filter(([k]) => !k.startsWith('outros:')).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round((v / totalCat) * 100)}% (limite ${capDoGrupo(k)})`).join(' | ') || '-'));
+    const capMarca = MODO_ELITE ? Math.max(3, Math.round(meta * 0.10)) : Math.max(3, Math.round(meta * 0.07));
+    const capElite = MODO_ELITE ? Math.max(3, Math.round(meta * 0.10)) : Math.max(6, Math.round(meta * 0.2));
     const porMarca = {};
     let timeoutsSeguidos = 0;
     let falhasLink = 0;
     for (const p of candidatos) {
       if (resultado.filter((r) => r.linkAfiliado).length >= meta) break;
       const g = grupoDe(p.titulo);
-      if ((porGrupo[g] || 0) >= capGrupo) continue;
+      if ((porGrupo[g] || 0) >= capDoGrupo(g)) continue;
       const marca = marcaDe(p.titulo);
       if (marca && (porMarca[marca] || 0) >= (MARCAS_ELITE.includes(marca) ? capElite : capMarca)) continue;
       log('➡️  ' + p.titulo.slice(0, 70));
