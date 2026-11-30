@@ -50,3 +50,6 @@ config.json.tmp
 products.antes-categorias-*.json
 removidos-*.json
 products.antes-limpeza-*.json
+
+tarefas-robo.json
+tarefas-robo.json.tmp

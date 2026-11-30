@@ -733,6 +733,7 @@ app.get('/login', (req, res) => {
     // Ligações do painel com o robô (resumo + "Postar agora")
     roboEstado.configurar({ client, enviarProduto, enfileirar, comTimeout, groupId: GROUP_ID });
     gruposCadastro.definirPrincipal(GROUP_ID);
+    app.use('/api/robo/tarefas', require('./routes/robo-tarefas'));
     app.use('/api/robo', roboRoutes.robo);
     app.use('/api/grupos', gruposRoutes.grupos);
     app.use('/api/whatsapp', gruposRoutes.whatsapp);
