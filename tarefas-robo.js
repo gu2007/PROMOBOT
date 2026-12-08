@@ -71,13 +71,15 @@ function agenteInfo(d) {
 }
 
 // ---------- usado pelo painel (rotas) ----------
-function criar({ tipo, modo, quantidade, escopo }) {
+function criar({ tipo, modo, quantidade, escopo, todosOsProdutos }) {
   if (!TIPOS.includes(tipo)) return { erro: 'tipo deve ser "coleta" ou "revisao".' };
   const lim = LIMITES[tipo];
   let q = quantidade === undefined || quantidade === null || quantidade === '' ? lim.padrao : Number(quantidade);
-  if (!Number.isFinite(q) || q < lim.min || q > lim.max) return { erro: `quantidade deve estar entre ${lim.min} e ${lim.max}.` };
+  const revisaTodos = tipo === 'revisao' && todosOsProdutos === true;
+  if (!Number.isFinite(q) || q < (revisaTodos ? 1 : lim.min) || (!revisaTodos && q > lim.max)) return { erro: `quantidade deve estar entre ${lim.min} e ${lim.max}.` };
   q = Math.round(q);
   const t = { tipo, quantidade: q };
+  if (revisaTodos) t.todos = true;
   if (tipo === 'coleta') {
     t.modo = modo || 'normal';
     if (!MODOS_COLETA.includes(t.modo)) return { erro: `modo deve ser: ${MODOS_COLETA.join(', ')}.` };
@@ -130,7 +132,7 @@ function pegarProxima(versao) {
   const t = d.tarefas.find((x) => x.status === 'pendente');
   if (t) { t.status = 'rodando'; t.iniciadoEm = agora(); t.atualizadoEm = agora(); t.progresso.texto = 'Robô do PC pegou a tarefa. Iniciando...'; }
   salvar(d);
-  return { tarefa: t ? { id: t.id, tipo: t.tipo, modo: t.modo || null, escopo: t.escopo || null, quantidade: t.quantidade } : null };
+  return { tarefa: t ? { id: t.id, tipo: t.tipo, modo: t.modo || null, escopo: t.escopo || null, quantidade: t.quantidade, todos: !!t.todos } : null };
 }
 
 function progresso(id, info) {

@@ -74,7 +74,7 @@ async function executar(t) {
     return;
   }
   const script = (t.tipo === 'coleta' ? process.env.AGENTE_COLETOR : process.env.AGENTE_REVISOR) || path.join(__dirname, t.tipo === 'coleta' ? 'coletor.js' : 'revisor.js');
-  const args = [script, `--n=${t.quantidade}`];
+  const args = [script, `--n=${t.todos ? 100000 : t.quantidade}`];
   if (t.tipo === 'coleta' && t.modo === 'elite') args.push('--elite');
   if (t.tipo === 'coleta' && t.modo === 'mecanica') args.push('--mecanica');
   if (t.tipo === 'revisao' && t.escopo === 'todos') args.push('--todos');
@@ -83,6 +83,7 @@ async function executar(t) {
   let linhas = [];
   let novos = 0, ignorados = 0, resumo = '', ultimoErro = '';
   let cancelado = false, acabou = false, buffer = '';
+  let totalRev = t.quantidade, feitos = 0;
 
   const tratar = (texto) => {
     buffer += texto;
@@ -93,6 +94,7 @@ async function executar(t) {
       console.log(l);
       const s = semHora(l);
       linhas.push(s); if (linhas.length > 40) linhas.shift();
+      if (t.tipo === 'revisao') { const m = s.match(/Vou revisar (\d+)/); if (m) totalRev = Number(m[1]); if (s.startsWith('➡️')) feitos++; }
       if (/^✅ https?:/.test(s)) novos++;
       else if (/^⏭️/.test(s)) ignorados++;
       if (s.startsWith('🏁')) resumo = s;
@@ -102,10 +104,10 @@ async function executar(t) {
   filho.stdout.on('data', (d) => tratar(String(d)));
   filho.stderr.on('data', (d) => tratar(String(d)));
 
-  const limite = setTimeout(() => { log('⏱️ Passou do tempo limite: encerrando.'); filho.kill(); }, CFG.limiteMin[t.tipo] * 60 * 1000);
+  const limite = setTimeout(() => { log('⏱️ Passou do tempo limite: encerrando.'); filho.kill(); }, (t.todos ? 480 : CFG.limiteMin[t.tipo]) * 60 * 1000);
 
   const enviarProgresso = async () => {
-    const texto = [...linhas].reverse().find((l) => /^(🔎|➡️|✅|🏁|📤|🔍|🔄)/.test(l)) || linhas[linhas.length - 1] || 'Iniciando...';
+    const texto = t.tipo === 'revisao' && feitos ? `Revisando produto ${feitos} de ${totalRev}` : [...linhas].reverse().find((l) => /^(🔎|➡️|✅|🏁|📤|🔍|🔄)/.test(l)) || linhas[linhas.length - 1] || 'Iniciando...';
     const r = await remoto(`progresso ${t.id} ${b64({ texto, linhas: linhas.slice(-15), novos: t.tipo === 'coleta' ? novos : undefined, ignorados: t.tipo === 'coleta' ? ignorados : undefined })}`);
     if (r && r.cancelar && !cancelado && !acabou) { cancelado = true; log('🛑 Cancelamento pedido pelo painel. Parando...'); filho.kill(); }
   };
